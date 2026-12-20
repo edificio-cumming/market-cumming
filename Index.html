@@ -1,0 +1,307 @@
+
+  <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market Cumming - Vitrina de Vecinos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; padding-bottom: 60px; }
+    
+    /* Header y buscador */
+    header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .container { max-width: 1024px; margin: 0 auto; padding: 12px 16px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
+    .subtitle { font-size: 12px; color: #64748b; }
+    .btn-publicar { background: #0f172a; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 999px; transition: background 0.2s; white-space: nowrap; }
+    .btn-publicar:hover { background: #334155; }
+    
+    .search-box { position: relative; margin-bottom: 10px; }
+    .search-box input { width: 100%; padding: 10px 14px 10px 36px; background: #f1f5f9; border: 1px solid transparent; border-radius: 12px; font-size: 14px; outline: none; transition: all 0.2s; }
+    .search-box input:focus { background: #fff; border-color: #cbd5e1; }
+    .search-icon { position: absolute; left: 12px; top: 10px; font-size: 14px; color: #94a3b8; }
+    
+    /* Filtros */
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .cat-btn { border: none; background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+    .cat-btn:hover { background: #e2e8f0; }
+    .cat-btn.active { background: #0f172a; color: #fff; }
+    
+    /* Grilla y tarjetas */
+    main { max-width: 1024px; margin: 0 auto; padding: 20px 16px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.07); }
+    .card.vendido { opacity: 0.6; }
+    
+    /* Carrusel de imágenes */
+    .card-img-wrap { position: relative; height: 210px; background: #f1f5f9; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.2s; }
+    .img-placeholder { font-size: 46px; color: #94a3b8; }
+    .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(15, 23, 42, 0.65); color: #fff; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; transition: background 0.2s; }
+    .nav-arrow:hover { background: rgba(15, 23, 42, 0.9); }
+    .nav-prev { left: 8px; }
+    .nav-next { right: 8px; }
+    .photo-counter { position: absolute; bottom: 8px; left: 10px; background: rgba(15, 23, 42, 0.7); color: #fff; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; z-index: 2; }
+    
+    .badge-cat { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.94); color: #1e293b; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); z-index: 2; max-width: 75%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge-vendido { position: absolute; top: 10px; right: 10px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; z-index: 2; }
+    .badge-expira { position: absolute; bottom: 8px; right: 8px; background: rgba(15, 23, 42, 0.75); color: #fff; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px; z-index: 2; }
+    
+    .card-body { padding: 16px; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+    .card-price { font-size: 16px; font-weight: 700; color: #047857; white-space: nowrap; }
+    .card-neighbor { font-size: 12px; color: #64748b; margin-top: 6px; }
+    .card-desc { font-size: 13px; color: #475569; margin-top: 10px; line-height: 1.45; }
+    
+    .card-footer { padding: 0 16px 16px; }
+    .btn-wa { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; background: #25D366; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; border-radius: 12px; transition: background 0.2s; }
+    .btn-wa:hover { background: #1ebe5d; }
+    .btn-disabled { width: 100%; padding: 11px; background: #e2e8f0; color: #64748b; border: none; font-size: 14px; font-weight: 600; border-radius: 12px; cursor: not-allowed; }
+    
+    .status-box { text-align: center; padding: 50px 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="top-bar">
+        <div>
+          <h1>🏢 Market Cumming</h1>
+          <p class="subtitle">Mercado exclusivo de nuestra comunidad</p>
+        </div>
+        <a id="btn-publicar" href="#" target="_blank" class="btn-publicar">+ Publicar</a>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="buscador" placeholder="Buscar por producto, categoría o departamento...">
+      </div>
+
+      <div id="filtros-categorias" class="filters">
+        <button data-cat="Todas" class="cat-btn active">Todas</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="loading" class="status-box">
+      <p style="font-size: 14px; color: #64748b;">⏳ Cargando catálogo del edificio...</p>
+    </div>
+
+    <div id="sin-resultados" class="status-box hidden">
+      <p style="font-size: 28px; margin-bottom: 8px;">🏪</p>
+      <p style="font-weight: 700; color: #334155;">No hay publicaciones activas por el momento</p>
+      <p style="font-size: 12px; color: #64748b; margin-top: 4px;">¡Sé el primero en publicar haciendo clic en "+ Publicar" arriba!</p>
+    </div>
+
+    <div id="grilla-productos" class="grid"></div>
+  </main>
+
+  <script>
+    // ==========================================
+    // ⚙️ CONFIGURACIÓN (PEGA TUS DATOS AQUÍ)
+    // ==========================================
+    const SHEET_ID = '1PCXLYy3tTwkFgWi7F0eP6FVzkFMtc3BVEonsADIRxC4'; 
+    const NOMBRE_PESTANA = 'Catalogo';
+    const LINK_FORMULARIO = 'https://docs.google.com/forms/d/e/1FAIpQLSeEE9I_YDNtEbxfIx7brQaqWjJSTlHfzTnl1x8Zd6ztomKAjA/viewform?usp=header';
+
+    document.getElementById('btn-publicar').href = LINK_FORMULARIO;
+
+    let todosLosProductos = [];
+    let categoriaActual = 'Todas';
+
+    function parsearFechaGoogle(celda) {
+      if (!celda || !celda.v) return null;
+      const val = celda.v;
+      if (typeof val === 'string' && val.startsWith('Date(')) {
+        const partes = val.match(/\d+/g).map(Number);
+        return new Date(partes[0], partes[1], partes[2], partes[3] || 23, partes[4] || 59, partes[5] || 59);
+      }
+      const fechaTexto = celda.f || val;
+      const parsed = new Date(fechaTexto);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function extraerFotos(textoFotos) {
+      if (!textoFotos) return [];
+      const enlaces = textoFotos.toString().split(',').map(s => s.trim()).filter(Boolean);
+      const proto = 'https:' + '//';
+      const dom = 'drive.google' + '.com';
+      const ruta = '/thumb' + 'nail?id=';
+      
+      return enlaces.map(url => {
+        const matchId = url.match(/[-\w]{25,}/);
+        if (url.includes('drive.google') && matchId) {
+          return proto + dom + ruta + matchId[0] + '&sz=w1000';
+        }
+        return url.startsWith('http') ? url : null;
+      }).filter(Boolean);
+    }
+
+    async function cargarDatos() {
+      const dominio = 'docs.google' + '.com';
+      const ruta = '/spread' + 'sheets/d/';
+      const url = `https://${dominio}${ruta}${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(NOMBRE_PESTANA)}`;
+      
+      try {
+        const res = await fetch(url);
+        const text = await res.text();
+        const json = JSON.parse(text.substring(47).slice(0, -2));
+        const ahora = new Date();
+        
+        todosLosProductos = json.table.rows.map((row, idx) => {
+          const c = row.c;
+          const fechaVencimiento = parsearFechaGoogle(c[8]);
+          return {
+            id: idx,
+            producto: c[0]?.v || '',
+            precio: c[1]?.f || c[1]?.v || 'Consultar',
+            categoria: c[2]?.v || 'Otro',
+            fotos: extraerFotos(c[3]?.v),
+            fotoActual: 0,
+            descripcion: c[4]?.v || '',
+            vecino: c[5]?.v || 'Vecino del edificio',
+            estado: c[6]?.v || 'Disponible',
+            whatsapp: c[7]?.v || '',
+            vence: fechaVencimiento,
+            venceTexto: c[8]?.f || ''
+          };
+        }).filter(item => {
+          if (!item.producto || item.producto === 'Producto') return false;
+          if (item.vence && item.vence < ahora) return false;
+          return true;
+        });
+
+        construirBotonesCategorias();
+        document.getElementById('loading').classList.add('hidden');
+        renderizarProductos();
+      } catch (error) {
+        document.getElementById('loading').innerHTML = `
+          <p style="color: #dc2626; font-weight: 600; font-size: 14px;">No se pudo leer la planilla.</p>
+          <p style="font-size: 12px; color: #64748b; margin-top: 4px;">Revisa que el SHEET_ID sea exacto, que la pestaña se llame "${NOMBRE_PESTANA}" y que esté compartida como "Cualquier persona con el enlace".</p>
+        `;
+      }
+    }
+
+    function construirBotonesCategorias() {
+      const contenedor = document.getElementById('filtros-categorias');
+      const categoriasUnicas = [...new Set(todosLosProductos.map(p => p.categoria))];
+      
+      contenedor.innerHTML = `<button data-cat="Todas" class="cat-btn active">Todas (${todosLosProductos.length})</button>`;
+      categoriasUnicas.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.dataset.cat = cat;
+        btn.className = 'cat-btn';
+        btn.textContent = cat;
+        contenedor.appendChild(btn);
+      });
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          categoriaActual = btn.dataset.cat;
+          renderizarProductos();
+        });
+      });
+    }
+
+    window.cambiarFoto = function(prodId, delta) {
+      const prod = todosLosProductos.find(p => p.id === prodId);
+      if (!prod || prod.fotos.length <= 1) return;
+      prod.fotoActual = (prod.fotoActual + delta + prod.fotos.length) % prod.fotos.length;
+      const imgEl = document.getElementById(`img-${prodId}`);
+      const countEl = document.getElementById(`count-${prodId}`);
+      if (imgEl) imgEl.src = prod.fotos[prod.fotoActual];
+      if (countEl) countEl.textContent = `${prod.fotoActual + 1}/${prod.fotos.length}`;
+    };
+
+    function renderizarProductos() {
+      const textoBusqueda = document.getElementById('buscador').value.toLowerCase();
+      const grilla = document.getElementById('grilla-productos');
+      const sinResultados = document.getElementById('sin-resultados');
+
+      const filtrados = todosLosProductos.filter(item => {
+        const coincideCat = categoriaActual === 'Todas' || item.categoria === categoriaActual;
+        const coincideTexto = item.producto.toLowerCase().includes(textoBusqueda) || 
+                              item.descripcion.toLowerCase().includes(textoBusqueda) ||
+                              item.vecino.toLowerCase().includes(textoBusqueda) ||
+                              item.categoria.toLowerCase().includes(textoBusqueda);
+        return coincideCat && coincideTexto;
+      });
+
+      grilla.innerHTML = '';
+
+      if (filtrados.length === 0) {
+        sinResultados.classList.remove('hidden');
+        return;
+      }
+      sinResultados.classList.add('hidden');
+
+      filtrados.forEach(item => {
+        const esVendido = item.estado.toLowerCase().includes('vendido') || item.estado.toLowerCase().includes('agotado');
+        const mensajeWA = encodeURIComponent(`Hola! Vi tu publicación "${item.producto}" en Market Cumming.`);
+        
+        let linkWA = item.whatsapp.toString().trim();
+        const waBase = 'https:' + '//' + 'wa' + '.me/';
+        if (!linkWA.startsWith('http')) {
+          const soloNumeros = linkWA.replace(/\D/g, '');
+          linkWA = soloNumeros.length === 8 ? `${waBase}569${soloNumeros}` : `${waBase}${soloNumeros}`;
+        }
+        linkWA += `?text=${mensajeWA}`;
+
+        const tieneFotos = item.fotos.length > 0;
+        const variasFotos = item.fotos.length > 1;
+        const iconoCat = item.categoria.split(' ')[0] || '🛍️';
+
+        const card = document.createElement('article');
+        card.className = `card ${esVendido ? 'vendido' : ''}`;
+        
+        card.innerHTML = `
+          <div>
+            <div class="card-img-wrap">
+              ${tieneFotos 
+                ? `<img id="img-${item.id}" src="${item.fotos[0]}" alt="${item.producto}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><span class="img-placeholder" style="display:none;">${iconoCat}</span>` 
+                : `<span class="img-placeholder">${iconoCat}</span>`
+              }
+              ${variasFotos ? `
+                <button class="nav-arrow nav-prev" onclick="cambiarFoto(${item.id}, -1)">‹</button>
+                <button class="nav-arrow nav-next" onclick="cambiarFoto(${item.id}, 1)">›</button>
+                <span id="count-${item.id}" class="photo-counter">1/${item.fotos.length}</span>
+              ` : ''}
+              <span class="badge-cat">${item.categoria}</span>
+              ${esVendido ? '<span class="badge-vendido">Vendido</span>' : ''}
+              ${item.venceTexto && !esVendido ? `<span class="badge-expira">⏳ Hasta: ${item.venceTexto}</span>` : ''}
+            </div>
+            <div class="card-body">
+              <div class="card-header">
+                <h2 class="card-title">${item.producto}</h2>
+                <span class="card-price">${item.precio}</span>
+              </div>
+              <p class="card-neighbor">👤 ${item.vecino}</p>
+              <p class="card-desc">${item.descripcion}</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            ${esVendido 
+              ? `<button disabled class="btn-disabled">No disponible</button>`
+              : `<a href="${linkWA}" target="_blank" class="btn-wa">💬 Hablar por WhatsApp</a>`
+            }
+          </div>
+        `;
+        grilla.appendChild(card);
+      });
+    }
+
+    document.getElementById('buscador').addEventListener('input', renderizarProductos);
+    cargarDatos();
+  </script>
+</body>
+</html>
