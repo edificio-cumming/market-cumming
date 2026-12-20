@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Market Plaza Cumming - Mercado exclusivo de nuestra comunidad</title>
   
-  <!-- Ícono para pestaña del navegador y pantalla de inicio en celulares -->
   <link rel="icon" type="image/jpeg" href="logo.jpg">
   <link rel="apple-touch-icon" href="logo.jpg">
   
@@ -13,7 +12,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; padding-bottom: 60px; -webkit-tap-highlight-color: transparent; }
     
-    /* Header y buscador */
+    /* Header y buscador (fijo solo en PC; en celular se desliza con el scroll para dar espacio) */
     header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.98); backdrop-filter: blur(8px); border-bottom: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
     .container { max-width: 1024px; margin: 0 auto; padding: 14px 16px; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -91,6 +90,10 @@
     .modal-footer { padding: 0 22px 22px; }
     .modal-footer .btn-wa { padding: 15px; font-size: 17px; }
 
+    /* Botón flotante para volver arriba rápido */
+    .btn-top { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; border: none; padding: 11px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 12px rgba(15,23,42,0.3); cursor: pointer; z-index: 40; display: flex; align-items: center; gap: 6px; transition: opacity 0.2s, transform 0.2s; }
+    .btn-top:hover { background: #1e293b; }
+
     /* Paginación */
     .pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 28px; }
     .page-btn { background: #fff; border: 1px solid #cbd5e1; color: #0f172a; font-size: 14px; font-weight: 600; padding: 10px 18px; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
@@ -103,6 +106,8 @@
 
     /* Ajustes extra para pantallas de celular */
     @media (max-width: 640px) {
+      /* Libera la pantalla completa al hacer scroll en teléfonos */
+      header { position: static; }
       h1 { font-size: 20px; }
       .brand-logo, .brand-logo-fallback { width: 46px; height: 46px; font-size: 24px; }
       .grid { grid-template-columns: 1fr; gap: 18px; }
@@ -162,6 +167,9 @@
     </div>
   </main>
 
+  <!-- Botón flotante para volver arriba a filtrar/buscar -->
+  <button id="btn-volver-arriba" class="btn-top hidden" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">↑ Subir</button>
+
   <!-- Ventana modal ampliada al hacer clic en un aviso -->
   <div id="modal-detalle" class="modal-overlay hidden" onclick="cerrarModalSiFondo(event)">
     <div class="modal-box" id="modal-contenido"></div>
@@ -183,6 +191,16 @@
     let paginaActual = 1;
     let modalProductoActual = null;
     let modalFotoIndex = 0;
+
+    // Mostrar/ocultar botón flotante "Subir" al hacer scroll
+    window.addEventListener('scroll', () => {
+      const btnTop = document.getElementById('btn-volver-arriba');
+      if (window.scrollY > 350) {
+        btnTop.classList.remove('hidden');
+      } else {
+        btnTop.classList.add('hidden');
+      }
+    });
 
     function parsearFechaGoogle(celda) {
       if (!celda || !celda.v) return null;
