@@ -2,75 +2,104 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Market Cumming - Vitrina de Vecinos</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; padding-bottom: 60px; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; padding-bottom: 60px; -webkit-tap-highlight-color: transparent; }
     
     /* Header y buscador */
-    header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-    .container { max-width: 1024px; margin: 0 auto; padding: 12px 16px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
-    h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
-    .subtitle { font-size: 12px; color: #64748b; }
-    .btn-publicar { background: #0f172a; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 999px; transition: background 0.2s; white-space: nowrap; }
+    header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.97); backdrop-filter: blur(8px); border-bottom: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .container { max-width: 1024px; margin: 0 auto; padding: 14px 16px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    h1 { font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; }
+    .subtitle { font-size: 13px; color: #64748b; margin-top: 1px; }
+    .btn-publicar { background: #0f172a; color: #fff; text-decoration: none; font-size: 15px; font-weight: 700; padding: 10px 18px; border-radius: 999px; transition: background 0.2s; white-space: nowrap; box-shadow: 0 2px 6px rgba(15,23,42,0.15); }
     .btn-publicar:hover { background: #334155; }
     
-    .search-box { position: relative; margin-bottom: 10px; }
-    .search-box input { width: 100%; padding: 10px 14px 10px 36px; background: #f1f5f9; border: 1px solid transparent; border-radius: 12px; font-size: 14px; outline: none; transition: all 0.2s; }
+    .search-box { position: relative; margin-bottom: 12px; }
+    /* 16px evita que iOS/Android hagan zoom automático al tocar el buscador */
+    .search-box input { width: 100%; padding: 12px 14px 12px 40px; background: #f1f5f9; border: 1px solid transparent; border-radius: 14px; font-size: 16px; outline: none; transition: all 0.2s; }
     .search-box input:focus { background: #fff; border-color: #cbd5e1; }
-    .search-icon { position: absolute; left: 12px; top: 10px; font-size: 14px; color: #94a3b8; }
+    .search-icon { position: absolute; left: 14px; top: 13px; font-size: 16px; color: #94a3b8; }
     
-    /* Filtros en múltiples filas (wrap) */
-    .filters { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
-    .cat-btn { border: none; background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s; }
+    /* Filtros en múltiples filas */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 2px; }
+    .cat-btn { border: none; background: #f1f5f9; color: #475569; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; transition: all 0.2s; }
     .cat-btn:hover { background: #e2e8f0; }
     .cat-btn.active { background: #0f172a; color: #fff; }
     
     /* Grilla y tarjetas */
     main { max-width: 1024px; margin: 0 auto; padding: 20px 16px 0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.07); }
-    .card.vendido { opacity: 0.6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+    .card.vendido { opacity: 0.65; }
     
-    /* Carrusel de imágenes */
-    .card-img-wrap { position: relative; height: 210px; background: #f1f5f9; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    /* Carrusel de imágenes en tarjeta */
+    .card-img-wrap { position: relative; height: 230px; background: #f1f5f9; overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.2s; }
-    .img-placeholder { font-size: 46px; color: #94a3b8; }
-    .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(15, 23, 42, 0.65); color: #fff; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; transition: background 0.2s; }
-    .nav-arrow:hover { background: rgba(15, 23, 42, 0.9); }
-    .nav-prev { left: 8px; }
-    .nav-next { right: 8px; }
-    .photo-counter { position: absolute; bottom: 8px; left: 10px; background: rgba(15, 23, 42, 0.7); color: #fff; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; z-index: 2; }
+    .img-placeholder { font-size: 54px; color: #94a3b8; }
+    .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(15, 23, 42, 0.7); color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; transition: background 0.2s; }
+    .nav-arrow:hover { background: rgba(15, 23, 42, 0.95); }
+    .nav-prev { left: 10px; }
+    .nav-next { right: 10px; }
+    .photo-counter { position: absolute; bottom: 10px; left: 12px; background: rgba(15, 23, 42, 0.75); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; z-index: 2; }
     
-    .badge-cat { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.94); color: #1e293b; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); z-index: 2; max-width: 65%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .badge-vendido { position: absolute; top: 10px; right: 10px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; z-index: 2; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
-    .badge-encargo { position: absolute; top: 10px; right: 10px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; z-index: 2; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
-    .badge-expira { position: absolute; bottom: 8px; right: 8px; background: rgba(15, 23, 42, 0.75); color: #fff; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px; z-index: 2; }
+    .badge-cat { position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,0.95); color: #1e293b; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; box-shadow: 0 2px 4px rgba(0,0,0,0.12); z-index: 2; max-width: 65%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge-vendido { position: absolute; top: 12px; right: 12px; background: #dc2626; color: #fff; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+    .badge-encargo { position: absolute; top: 12px; right: 12px; background: #f59e0b; color: #fff; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+    .badge-expira { position: absolute; bottom: 10px; right: 10px; background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 8px; z-index: 2; }
     
-    .card-body { padding: 16px; }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .card-title { font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.3; }
-    .card-price { font-size: 16px; font-weight: 700; color: #047857; white-space: nowrap; }
-    .card-neighbor { font-size: 12px; color: #64748b; margin-top: 6px; }
-    .card-desc { font-size: 13px; color: #475569; margin-top: 10px; line-height: 1.45; }
+    .card-body { padding: 18px; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-title { font-size: 18px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+    .card-price { font-size: 18px; font-weight: 800; color: #047857; white-space: nowrap; }
+    .card-neighbor { font-size: 13px; color: #64748b; margin-top: 6px; font-weight: 500; }
+    .card-desc { font-size: 14px; color: #475569; margin-top: 10px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .ver-mas-hint { font-size: 12px; color: #2563eb; font-weight: 600; margin-top: 8px; display: inline-block; }
     
-    .card-footer { padding: 0 16px 16px; }
-    .btn-wa { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; background: #25D366; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; border-radius: 12px; transition: background 0.2s; }
+    .card-footer { padding: 0 18px 18px; }
+    .btn-wa { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px; background: #25D366; color: #fff; text-decoration: none; font-size: 15px; font-weight: 700; border-radius: 14px; transition: background 0.2s; }
     .btn-wa:hover { background: #1ebe5d; }
-    .btn-disabled { width: 100%; padding: 11px; background: #e2e8f0; color: #64748b; border: none; font-size: 14px; font-weight: 600; border-radius: 12px; cursor: not-allowed; }
+    .btn-disabled { width: 100%; padding: 13px; background: #e2e8f0; color: #64748b; border: none; font-size: 15px; font-weight: 700; border-radius: 14px; cursor: not-allowed; }
     
+    /* Modal / Vista ampliada al tocar un aviso */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-box { background: #fff; width: 100%; max-width: 540px; max-height: 92vh; border-radius: 22px; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.3); position: relative; animation: popIn 0.18s ease-out; }
+    @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    
+    .modal-close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%; background: rgba(15, 23, 42, 0.75); color: #fff; border: none; font-size: 22px; font-weight: bold; cursor: pointer; z-index: 10; display: flex; align-items: center; justify-content: center; }
+    .modal-img-wrap { position: relative; height: 320px; background: #0f172a; display: flex; align-items: center; justify-content: center; }
+    .modal-img-wrap img { width: 100%; height: 100%; object-fit: contain; background: #1e293b; }
+    .modal-body { padding: 22px; }
+    .modal-title { font-size: 22px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .modal-price { font-size: 24px; font-weight: 800; color: #047857; margin-top: 8px; }
+    .modal-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; font-size: 14px; color: #475569; }
+    .modal-desc { font-size: 16px; color: #334155; line-height: 1.6; margin-top: 16px; white-space: pre-line; }
+    .modal-footer { padding: 0 22px 22px; }
+    .modal-footer .btn-wa { padding: 15px; font-size: 17px; }
+
     /* Paginación */
     .pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 28px; }
-    .page-btn { background: #fff; border: 1px solid #cbd5e1; color: #0f172a; font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+    .page-btn { background: #fff; border: 1px solid #cbd5e1; color: #0f172a; font-size: 14px; font-weight: 600; padding: 10px 18px; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
     .page-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
     .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .page-info { font-size: 13px; font-weight: 600; color: #475569; }
+    .page-info { font-size: 14px; font-weight: 600; color: #475569; }
 
-    .status-box { text-align: center; padding: 50px 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
+    .status-box { text-align: center; padding: 50px 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; }
     .hidden { display: none !important; }
+
+    /* Ajustes extra para pantallas de celular */
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; gap: 18px; }
+      .card-img-wrap { height: 250px; }
+      .card-title { font-size: 19px; }
+      .card-price { font-size: 19px; }
+      .card-desc { font-size: 15px; }
+      .modal-box { max-height: 94vh; border-radius: 20px; }
+      .modal-img-wrap { height: 290px; }
+    }
   </style>
 </head>
 <body>
@@ -87,7 +116,7 @@
 
       <div class="search-box">
         <span class="search-icon">🔍</span>
-        <input type="text" id="buscador" placeholder="Buscar por producto, categoría o departamento...">
+        <input type="text" id="buscador" placeholder="Buscar por producto, categoría o depto...">
       </div>
 
       <div id="filtros-categorias" class="filters">
@@ -98,13 +127,13 @@
 
   <main>
     <div id="loading" class="status-box">
-      <p style="font-size: 14px; color: #64748b;">⏳ Cargando catálogo del edificio...</p>
+      <p style="font-size: 15px; color: #64748b;">⏳ Cargando catálogo del edificio...</p>
     </div>
 
     <div id="sin-resultados" class="status-box hidden">
-      <p style="font-size: 28px; margin-bottom: 8px;">🏪</p>
-      <p style="font-weight: 700; color: #334155;">No hay publicaciones activas por el momento</p>
-      <p style="font-size: 12px; color: #64748b; margin-top: 4px;">¡Sé el primero en publicar haciendo clic en "+ Publicar" arriba!</p>
+      <p style="font-size: 32px; margin-bottom: 8px;">🏪</p>
+      <p style="font-weight: 700; color: #334155; font-size: 16px;">No hay publicaciones activas por el momento</p>
+      <p style="font-size: 13px; color: #64748b; margin-top: 4px;">¡Sé el primero en publicar haciendo clic en "+ Publicar" arriba!</p>
     </div>
 
     <div id="grilla-productos" class="grid"></div>
@@ -115,6 +144,11 @@
       <button id="btn-next-page" class="page-btn" onclick="cambiarPagina(1)">Siguiente →</button>
     </div>
   </main>
+
+  <!-- Ventana modal ampliada al hacer clic en un aviso -->
+  <div id="modal-detalle" class="modal-overlay hidden" onclick="cerrarModalSiFondo(event)">
+    <div class="modal-box" id="modal-contenido"></div>
+  </div>
 
   <script>
     // ==========================================
@@ -130,6 +164,8 @@
     let todosLosProductos = [];
     let categoriaActual = 'Todas';
     let paginaActual = 1;
+    let modalProductoActual = null;
+    let modalFotoIndex = 0;
 
     function parsearFechaGoogle(celda) {
       if (!celda || !celda.v) return null;
@@ -198,8 +234,8 @@
         renderizarProductos();
       } catch (error) {
         document.getElementById('loading').innerHTML = `
-          <p style="color: #dc2626; font-weight: 600; font-size: 14px;">No se pudo leer la planilla.</p>
-          <p style="font-size: 12px; color: #64748b; margin-top: 4px;">Revisa que el SHEET_ID sea exacto, que la pestaña se llame "${NOMBRE_PESTANA}" y que esté compartida como "Cualquier persona con el enlace".</p>
+          <p style="color: #dc2626; font-weight: 600; font-size: 15px;">No se pudo leer la planilla.</p>
+          <p style="font-size: 13px; color: #64748b; margin-top: 4px;">Revisa que el SHEET_ID sea exacto, que la pestaña se llame "${NOMBRE_PESTANA}" y que esté compartida como "Cualquier persona con el enlace".</p>
         `;
       }
     }
@@ -228,7 +264,8 @@
       });
     }
 
-    window.cambiarFoto = function(prodId, delta) {
+    window.cambiarFoto = function(event, prodId, delta) {
+      event.stopPropagation(); // Evita que se abra el modal al tocar las flechas
       const prod = todosLosProductos.find(p => p.id === prodId);
       if (!prod || prod.fotos.length <= 1) return;
       prod.fotoActual = (prod.fotoActual + delta + prod.fotos.length) % prod.fotos.length;
@@ -243,6 +280,96 @@
       renderizarProductos();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+
+    function generarLinkWA(item) {
+      const mensajeWA = encodeURIComponent(`Hola! Vi tu publicación "${item.producto}" en Market Cumming.`);
+      let linkWA = item.whatsapp.toString().trim();
+      const waBase = 'https:' + '//' + 'wa' + '.me/';
+      if (!linkWA.startsWith('http')) {
+        const soloNumeros = linkWA.replace(/\D/g, '');
+        linkWA = soloNumeros.length === 8 ? `${waBase}569${soloNumeros}` : `${waBase}${soloNumeros}`;
+      }
+      return `${linkWA}?text=${mensajeWA}`;
+    }
+
+    // Funciones para abrir y manejar el aviso ampliado (Modal)
+    window.abrirModal = function(prodId) {
+      const item = todosLosProductos.find(p => p.id === prodId);
+      if (!item) return;
+
+      modalProductoActual = item;
+      modalFotoIndex = item.fotoActual || 0;
+
+      const estadoLower = item.estado.toLowerCase();
+      const esVendido = estadoLower.includes('vendido') || estadoLower.includes('agotado');
+      const esEncargo = !esVendido && estadoLower.includes('encargo');
+      const linkWA = generarLinkWA(item);
+      const tieneFotos = item.fotos.length > 0;
+      const variasFotos = item.fotos.length > 1;
+      const iconoCat = item.categoria.split(' ')[0] || '🛍️';
+
+      const modalBox = document.getElementById('modal-contenido');
+      modalBox.innerHTML = `
+        <button class="modal-close" onclick="cerrarModal()">✕</button>
+        <div class="modal-img-wrap">
+          ${tieneFotos 
+            ? `<img id="modal-img" src="${item.fotos[modalFotoIndex]}" alt="${item.producto}">`
+            : `<span style="font-size: 72px;">${iconoCat}</span>`
+          }
+          ${variasFotos ? `
+            <button class="nav-arrow nav-prev" onclick="cambiarFotoModal(-1)">‹</button>
+            <button class="nav-arrow nav-next" onclick="cambiarFotoModal(1)">›</button>
+            <span id="modal-count" class="photo-counter">${modalFotoIndex + 1}/${item.fotos.length}</span>
+          ` : ''}
+          ${esVendido ? '<span class="badge-vendido" style="top:14px; left:14px; right:auto;">Vendido</span>' : ''}
+          ${esEncargo ? '<span class="badge-encargo" style="top:14px; left:14px; right:auto;">🕒 Por encargo</span>' : ''}
+        </div>
+        <div class="modal-body">
+          <span style="font-size: 12px; font-weight: 700; color: #475569; background: #f1f5f9; padding: 4px 10px; border-radius: 999px; display: inline-block; margin-bottom: 8px;">${item.categoria}</span>
+          <h2 class="modal-title">${item.producto}</h2>
+          <div class="modal-price">${item.precio}</div>
+          <div class="modal-meta">
+            <span>👤 <strong>${item.vecino}</strong></span>
+            ${item.venceTexto && !esVendido ? `<span>⏳ Activo hasta: ${item.venceTexto}</span>` : ''}
+          </div>
+          <p class="modal-desc">${item.descripcion}</p>
+        </div>
+        <div class="modal-footer">
+          ${esVendido 
+            ? `<button disabled class="btn-disabled">No disponible</button>`
+            : `<a href="${linkWA}" target="_blank" class="btn-wa">💬 Hablar por WhatsApp</a>`
+          }
+        </div>
+      `;
+
+      document.getElementById('modal-detalle').classList.remove('hidden');
+      document.body.style.overflow = 'hidden'; // Evita scroll de fondo
+    };
+
+    window.cambiarFotoModal = function(delta) {
+      if (!modalProductoActual || modalProductoActual.fotos.length <= 1) return;
+      modalFotoIndex = (modalFotoIndex + delta + modalProductoActual.fotos.length) % modalProductoActual.fotos.length;
+      const imgEl = document.getElementById('modal-img');
+      const countEl = document.getElementById('modal-count');
+      if (imgEl) imgEl.src = modalProductoActual.fotos[modalFotoIndex];
+      if (countEl) countEl.textContent = `${modalFotoIndex + 1}/${modalProductoActual.fotos.length}`;
+    };
+
+    window.cerrarModal = function() {
+      document.getElementById('modal-detalle').classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+
+    window.cerrarModalSiFondo = function(event) {
+      if (event.target.id === 'modal-detalle') {
+        cerrarModal();
+      }
+    };
+
+    // Cerrar con tecla Escape en PC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') cerrarModal();
+    });
 
     function renderizarProductos() {
       const textoBusqueda = document.getElementById('buscador').value.toLowerCase();
@@ -289,16 +416,7 @@
         const estadoLower = item.estado.toLowerCase();
         const esVendido = estadoLower.includes('vendido') || estadoLower.includes('agotado');
         const esEncargo = !esVendido && estadoLower.includes('encargo');
-        
-        const mensajeWA = encodeURIComponent(`Hola! Vi tu publicación "${item.producto}" en Market Cumming.`);
-        
-        let linkWA = item.whatsapp.toString().trim();
-        const waBase = 'https:' + '//' + 'wa' + '.me/';
-        if (!linkWA.startsWith('http')) {
-          const soloNumeros = linkWA.replace(/\D/g, '');
-          linkWA = soloNumeros.length === 8 ? `${waBase}569${soloNumeros}` : `${waBase}${soloNumeros}`;
-        }
-        linkWA += `?text=${mensajeWA}`;
+        const linkWA = generarLinkWA(item);
 
         const tieneFotos = item.fotos.length > 0;
         const variasFotos = item.fotos.length > 1;
@@ -306,6 +424,7 @@
 
         const card = document.createElement('article');
         card.className = `card ${esVendido ? 'vendido' : ''}`;
+        card.onclick = () => abrirModal(item.id);
         
         card.innerHTML = `
           <div>
@@ -315,8 +434,8 @@
                 : `<span class="img-placeholder">${iconoCat}</span>`
               }
               ${variasFotos ? `
-                <button class="nav-arrow nav-prev" onclick="cambiarFoto(${item.id}, -1)">‹</button>
-                <button class="nav-arrow nav-next" onclick="cambiarFoto(${item.id}, 1)">›</button>
+                <button class="nav-arrow nav-prev" onclick="cambiarFoto(event, ${item.id}, -1)">‹</button>
+                <button class="nav-arrow nav-next" onclick="cambiarFoto(event, ${item.id}, 1)">›</button>
                 <span id="count-${item.id}" class="photo-counter">1/${item.fotos.length}</span>
               ` : ''}
               <span class="badge-cat">${item.categoria}</span>
@@ -331,9 +450,10 @@
               </div>
               <p class="card-neighbor">👤 ${item.vecino}</p>
               <p class="card-desc">${item.descripcion}</p>
+              <span class="ver-mas-hint">Toca para ver detalle completo →</span>
             </div>
           </div>
-          <div class="card-footer">
+          <div class="card-footer" onclick="event.stopPropagation()">
             ${esVendido 
               ? `<button disabled class="btn-disabled">No disponible</button>`
               : `<a href="${linkWA}" target="_blank" class="btn-wa">💬 Hablar por WhatsApp</a>`
