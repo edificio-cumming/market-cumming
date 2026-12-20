@@ -1,5 +1,4 @@
-
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -10,9 +9,9 @@
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; padding-bottom: 60px; }
     
     /* Header y buscador */
-    header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
     .container { max-width: 1024px; margin: 0 auto; padding: 12px 16px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
     h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
     .subtitle { font-size: 12px; color: #64748b; }
     .btn-publicar { background: #0f172a; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 999px; transition: background 0.2s; white-space: nowrap; }
@@ -23,10 +22,9 @@
     .search-box input:focus { background: #fff; border-color: #cbd5e1; }
     .search-icon { position: absolute; left: 12px; top: 10px; font-size: 14px; color: #94a3b8; }
     
-    /* Filtros */
-    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-    .filters::-webkit-scrollbar { display: none; }
-    .cat-btn { border: none; background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+    /* Filtros en múltiples filas (wrap) */
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
+    .cat-btn { border: none; background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s; }
     .cat-btn:hover { background: #e2e8f0; }
     .cat-btn.active { background: #0f172a; color: #fff; }
     
@@ -63,6 +61,13 @@
     .btn-wa:hover { background: #1ebe5d; }
     .btn-disabled { width: 100%; padding: 11px; background: #e2e8f0; color: #64748b; border: none; font-size: 14px; font-weight: 600; border-radius: 12px; cursor: not-allowed; }
     
+    /* Paginación */
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 28px; }
+    .page-btn { background: #fff; border: 1px solid #cbd5e1; color: #0f172a; font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+    .page-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-info { font-size: 13px; font-weight: 600; color: #475569; }
+
     .status-box { text-align: center; padding: 50px 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
     .hidden { display: none !important; }
   </style>
@@ -102,6 +107,12 @@
     </div>
 
     <div id="grilla-productos" class="grid"></div>
+
+    <div id="paginacion" class="pagination hidden">
+      <button id="btn-prev-page" class="page-btn" onclick="cambiarPagina(-1)">← Anterior</button>
+      <span id="info-pagina" class="page-info">Página 1 de 1</span>
+      <button id="btn-next-page" class="page-btn" onclick="cambiarPagina(1)">Siguiente →</button>
+    </div>
   </main>
 
   <script>
@@ -111,11 +122,13 @@
     const SHEET_ID = '1PCXLYy3tTwkFgWi7F0eP6FVzkFMtc3BVEonsADIRxC4'; 
     const NOMBRE_PESTANA = 'Catalogo';
     const LINK_FORMULARIO = 'https://docs.google.com/forms/d/e/1FAIpQLSeEE9I_YDNtEbxfIx7brQaqWjJSTlHfzTnl1x8Zd6ztomKAjA/viewform?usp=header';
+    const ITEMS_POR_PAGINA = 18; // Cantidad de avisos por página (múltiplo de 3 queda simétrico en PC)
 
     document.getElementById('btn-publicar').href = LINK_FORMULARIO;
 
     let todosLosProductos = [];
     let categoriaActual = 'Todas';
+    let paginaActual = 1;
 
     function parsearFechaGoogle(celda) {
       if (!celda || !celda.v) return null;
@@ -177,7 +190,7 @@
           if (!item.producto || item.producto === 'Producto') return false;
           if (item.vence && item.vence < ahora) return false;
           return true;
-        });
+        }).reverse(); // ⬅️ Invierte el orden para mostrar los más recientes primero
 
         construirBotonesCategorias();
         document.getElementById('loading').classList.add('hidden');
@@ -208,6 +221,7 @@
           document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           categoriaActual = btn.dataset.cat;
+          paginaActual = 1; // Reinicia a página 1 al cambiar categoría
           renderizarProductos();
         });
       });
@@ -223,10 +237,17 @@
       if (countEl) countEl.textContent = `${prod.fotoActual + 1}/${prod.fotos.length}`;
     };
 
+    window.cambiarPagina = function(delta) {
+      paginaActual += delta;
+      renderizarProductos();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     function renderizarProductos() {
       const textoBusqueda = document.getElementById('buscador').value.toLowerCase();
       const grilla = document.getElementById('grilla-productos');
       const sinResultados = document.getElementById('sin-resultados');
+      const paginacionEl = document.getElementById('paginacion');
 
       const filtrados = todosLosProductos.filter(item => {
         const coincideCat = categoriaActual === 'Todas' || item.categoria === categoriaActual;
@@ -241,11 +262,31 @@
 
       if (filtrados.length === 0) {
         sinResultados.classList.remove('hidden');
+        paginacionEl.classList.add('hidden');
         return;
       }
       sinResultados.classList.add('hidden');
 
-      filtrados.forEach(item => {
+      // Cálculo de paginación
+      const totalPaginas = Math.ceil(filtrados.length / ITEMS_POR_PAGINA);
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+      if (paginaActual < 1) paginaActual = 1;
+
+      const inicio = (paginaActual - 1) * ITEMS_POR_PAGINA;
+      const fin = inicio + ITEMS_POR_PAGINA;
+      const productosPagina = filtrados.slice(inicio, fin);
+
+      // Mostrar u ocultar controles de paginación
+      if (totalPaginas > 1) {
+        paginacionEl.classList.remove('hidden');
+        document.getElementById('info-pagina').textContent = `Página ${paginaActual} de ${totalPaginas}`;
+        document.getElementById('btn-prev-page').disabled = paginaActual === 1;
+        document.getElementById('btn-next-page').disabled = paginaActual === totalPaginas;
+      } else {
+        paginacionEl.classList.add('hidden');
+      }
+
+      productosPagina.forEach(item => {
         const esVendido = item.estado.toLowerCase().includes('vendido') || item.estado.toLowerCase().includes('agotado');
         const mensajeWA = encodeURIComponent(`Hola! Vi tu publicación "${item.producto}" en Market Cumming.`);
         
@@ -300,7 +341,11 @@
       });
     }
 
-    document.getElementById('buscador').addEventListener('input', renderizarProductos);
+    document.getElementById('buscador').addEventListener('input', () => {
+      paginaActual = 1; // Reinicia a página 1 al escribir en el buscador
+      renderizarProductos();
+    });
+
     cargarDatos();
   </script>
 </body>
