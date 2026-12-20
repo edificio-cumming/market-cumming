@@ -45,8 +45,9 @@
     .nav-next { right: 8px; }
     .photo-counter { position: absolute; bottom: 8px; left: 10px; background: rgba(15, 23, 42, 0.7); color: #fff; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; z-index: 2; }
     
-    .badge-cat { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.94); color: #1e293b; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); z-index: 2; max-width: 75%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .badge-vendido { position: absolute; top: 10px; right: 10px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; z-index: 2; }
+    .badge-cat { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.94); color: #1e293b; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); z-index: 2; max-width: 65%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge-vendido { position: absolute; top: 10px; right: 10px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; z-index: 2; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+    .badge-encargo { position: absolute; top: 10px; right: 10px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; z-index: 2; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
     .badge-expira { position: absolute; bottom: 8px; right: 8px; background: rgba(15, 23, 42, 0.75); color: #fff; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px; z-index: 2; }
     
     .card-body { padding: 16px; }
@@ -190,7 +191,7 @@
           if (!item.producto || item.producto === 'Producto') return false;
           if (item.vence && item.vence < ahora) return false;
           return true;
-        }).reverse(); // ⬅️ Invierte el orden para mostrar los más recientes primero
+        }).reverse();
 
         construirBotonesCategorias();
         document.getElementById('loading').classList.add('hidden');
@@ -221,7 +222,7 @@
           document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           categoriaActual = btn.dataset.cat;
-          paginaActual = 1; // Reinicia a página 1 al cambiar categoría
+          paginaActual = 1;
           renderizarProductos();
         });
       });
@@ -267,7 +268,6 @@
       }
       sinResultados.classList.add('hidden');
 
-      // Cálculo de paginación
       const totalPaginas = Math.ceil(filtrados.length / ITEMS_POR_PAGINA);
       if (paginaActual > totalPaginas) paginaActual = totalPaginas;
       if (paginaActual < 1) paginaActual = 1;
@@ -276,7 +276,6 @@
       const fin = inicio + ITEMS_POR_PAGINA;
       const productosPagina = filtrados.slice(inicio, fin);
 
-      // Mostrar u ocultar controles de paginación
       if (totalPaginas > 1) {
         paginacionEl.classList.remove('hidden');
         document.getElementById('info-pagina').textContent = `Página ${paginaActual} de ${totalPaginas}`;
@@ -287,7 +286,10 @@
       }
 
       productosPagina.forEach(item => {
-        const esVendido = item.estado.toLowerCase().includes('vendido') || item.estado.toLowerCase().includes('agotado');
+        const estadoLower = item.estado.toLowerCase();
+        const esVendido = estadoLower.includes('vendido') || estadoLower.includes('agotado');
+        const esEncargo = !esVendido && estadoLower.includes('encargo');
+        
         const mensajeWA = encodeURIComponent(`Hola! Vi tu publicación "${item.producto}" en Market Cumming.`);
         
         let linkWA = item.whatsapp.toString().trim();
@@ -319,6 +321,7 @@
               ` : ''}
               <span class="badge-cat">${item.categoria}</span>
               ${esVendido ? '<span class="badge-vendido">Vendido</span>' : ''}
+              ${esEncargo ? '<span class="badge-encargo">🕒 Por encargo</span>' : ''}
               ${item.venceTexto && !esVendido ? `<span class="badge-expira">⏳ Hasta: ${item.venceTexto}</span>` : ''}
             </div>
             <div class="card-body">
@@ -342,7 +345,7 @@
     }
 
     document.getElementById('buscador').addEventListener('input', () => {
-      paginaActual = 1; // Reinicia a página 1 al escribir en el buscador
+      paginaActual = 1;
       renderizarProductos();
     });
 
