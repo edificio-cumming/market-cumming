@@ -249,7 +249,6 @@
       }).filter(Boolean);
     }
 
-    // Acorta textos largos para las píldoras (ej: "🍔 Comida / Almuerzos / Colaciones" -> "🍔 Comida")
     function acortarNombreCategoria(catCompleta) {
       return catCompleta.split('/')[0].trim();
     }
@@ -315,14 +314,12 @@
       
       contenedor.innerHTML = '';
 
-      // Botón "Todas"
       const btnTodas = document.createElement('button');
       btnTodas.dataset.cat = 'Todas';
       btnTodas.className = `cat-btn ${categoriaActual === 'Todas' ? 'active' : ''}`;
       btnTodas.textContent = `Todas (${todosLosProductos.length})`;
       contenedor.appendChild(btnTodas);
 
-      // En PC: si hay más de 6 categorías activas y no está expandido, mostramos las primeras 6 + botón "+ Ver más"
       const esPC = window.innerWidth > 768;
       const limiteCompacto = 6;
       const mostrarTodas = !esPC || categoriasExpandidas || categoriasUnicas.length <= limiteCompacto;
@@ -332,12 +329,11 @@
         const btn = document.createElement('button');
         btn.dataset.cat = cat;
         btn.className = `cat-btn ${categoriaActual === cat ? 'active' : ''}`;
-        btn.title = cat; // Al pasar el mouse muestra el nombre completo
+        btn.title = cat;
         btn.textContent = `${acortarNombreCategoria(cat)} (${conteo[cat]})`;
         contenedor.appendChild(btn);
       });
 
-      // Botón "+ Ver más" / "- Menos" en PC cuando hay muchas categorías
       if (esPC && categoriasUnicas.length > limiteCompacto) {
         const btnToggle = document.createElement('button');
         btnToggle.className = 'toggle-cats-btn';
@@ -406,8 +402,7 @@
       if (navigator.share) {
         navigator.share({
           title: item.producto,
-          text: textoCompartir,
-          url: urlDirecta
+          text: textoCompartir
         }).catch(() => {});
       } else {
         const waShare = 'https:' + '//' + 'api.whatsapp' + '.com/send?text=' + encodeURIComponent(textoCompartir);
